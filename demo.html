@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Learning Assistant - Demo</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <style>
+        :root {
+            --primary: #6200ea;
+            --primary-light: #9d46ff;
+            --primary-dark: #0a00b6;
+            --secondary: #03dac6;
+            --secondary-light: #66fff8;
+            --secondary-dark: #00a896;
+            --background: #121212;
+            --surface: #1e1e1e;
+            --error: #cf6679;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-disabled: rgba(255, 255, 255, 0.5);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        a {
+            color: var(--secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        a:hover {
+            color: var(--secondary-light);
+        }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background-color: var(--surface);
+            padding: 12px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-icon {
+            margin-right: 8px;
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 24px;
+        }
+        
+        .nav-links a {
+            color: var(--text-primary);
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 4px;
+        }
+        
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2;
+        }
+        
+        .code-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            color: var(--primary-light);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            overflow: hidden;
+        }
+        
+        .code-line {
+            position: absolute;
+            animation: rain linear infinite;
+        }
+        
+        @keyframes rain {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 32px;
+            color: var(--text-secondary);
+        }
+        
+        .cta-button {
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            color: white;
+            font-size: 1.2rem;
+            padding: 12px 32px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(98, 0, 234, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(98, 0, 234, 0.6);
+        }
+        
+        /* Terminal */
+        .terminal-container {
+            margin-top: 40px;
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--surface);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .terminal-header {
+            background-color: #2d2d2d;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .terminal-dots {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .dot-red {
+            background-color: #ff5f56;
+        }
+        
+        .dot-yellow {
+            background-color: #ffbd2e;
+        }
+        
+        .dot-green {
+            background-color: #27c93f;
+        }
+        
+        .terminal-title {
+            margin-left: 16px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .terminal-body {
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            height: 200px;
+            overflow-y: auto;
+        }
+        
+        .terminal-prompt {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .terminal-user {
+            color: var(--primary-light);
+            margin-right: 8px;
+        }
+        
+        .terminal-at {
+            color: var(--text-secondary);
+            margin-right: 8px;
+        }
+        
+        .terminal-machine {
+            color: var(--secondary);
+            margin-right: 8px;
+        }
+        
+        .terminal-path {
+            color: var(--primary-dark);
+            margin-right: 8px;
+        }
+        
+        .terminal-dollar {
+            color: var(--text-secondary);
+            margin-right: 8px;
+        }
+        
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+        
+        .terminal-output {
+            margin-top: 8px;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background-color: var(--surface);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .feature-description {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .feature-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .feature-link-icon {
+            margin-left: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-link-icon {
+            transform: translateX(5px);
+        }
+        
+        /* Mascot */
+        .mascot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(98, 0, 234, 0.5);
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+        
+        .mascot:hover {
+            transform: scale(1.1);
+        }
+        
+        .mascot-icon {
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-icon {
+                display: block;
+                font-size: 2rem;
+                color: var(--text-primary);
+                cursor: pointer;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="#" class="logo">
+                <span class="logo-icon material-icons">code</span>
+                CodeQuest
+            </a>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Challenges</a></li>
+                <li><a href="#">Progress</a></li>
+                <li><a href="#">Friends</a></li>
+                <li><a href="#">Buddy</a></li>
+            </ul>
+            <span class="material-icons mobile-menu-icon">menu</span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="code-rain" id="codeRain"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Learn to Code. Play to Master.</h1>
+            <p class="hero-subtitle">Transform your coding journey into an exciting adventure with interactive challenges, rewards, and friends.</p>
+            <button class="cta-button">🚀 Start Mission</button>
+            
+            <!-- Terminal -->
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <div class="dot dot-red"></div>
+                        <div class="dot dot-yellow"></div>
+                        <div class="dot dot-green"></div>
+                    </div>
+                    <div class="terminal-title">codequest-terminal</div>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                    <div class="terminal-prompt">
+                        <span class="terminal-user">user</span>
+                        <span class="terminal-at">@</span>
+                        <span class="terminal-machine">codequest</span>
+                        <span class="terminal-path">~</span>
+                        <span class="terminal-dollar">$</span>
+                        <input type="text" class="terminal-input" id="terminalInput" placeholder="Type 'hello world'...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Embark on Your Coding Adventure</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon material-icons">videogame_asset</div>
+                    <h3 class="feature-title">Play Coding Challenges</h3>
+                    <p class="feature-description">Solve interactive coding puzzles and level up your programming skills.</p>
+                    <a href="#" class="feature-link">
+                        Start Playing
+                        <span class="feature-link-icon material-icons">arrow_forward</span>
+                    </a>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon material-icons">insights</div>
+                    <h3 class="feature-title">Track Progress</h3>
+                    <p class="feature-description">Monitor your growth with XP, badges, and detailed skill analytics.</p>
+                    <a href="#" class="feature-link">
+                        View Dashboard
+                        <span class="feature-link-icon material-icons">arrow_forward</span>
+                    </a>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon material-icons">emoji_events</div>
+                    <h3 class="feature-title">Compete with Friends</h3>
+                    <p class="feature-description">Challenge your friends and climb the global leaderboard together.</p>
+                    <a href="#" class="feature-link">
+                        Join Competition
+                        <span class="feature-link-icon material-icons">arrow_forward</span>
+                    </a>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon material-icons">local_fire_department</div>
+                    <h3 class="feature-title">Share Streaks & Grow Together</h3>
+                    <p class="feature-description">Find a coding buddy and motivate each other to maintain streaks.</p>
+                    <a href="#" class="feature-link">
+                        Find Buddy
+                        <span class="feature-link-icon material-icons">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mascot -->
+    <div class="mascot" id="mascot">
+        <span class="mascot-icon material-icons">smart_toy</span>
+    </div>
+
+    <script>
+        // Code Rain Animation
+        const codeRain = document.getElementById('codeRain');
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>{}[]()=+-*/&|;:,.?!';
+        const codeLines = 50;
+        
+        for (let i = 0; i < codeLines; i++) {
+            const line = document.createElement('div');
+            line.className = 'code-line';
+            line.style.left = `${Math.random() * 100}%`;
+            line.style.animationDuration = `${Math.random() * 10 + 5}s`;
+            line.style.animationDelay = `${Math.random() * 5}s`;
+            
+            let codeText = '';
+            const lineLength = Math.floor(Math.random() * 20) + 10;
+            
+            for (let j = 0; j < lineLength; j++) {
+                codeText += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            
+            line.textContent = codeText;
+            codeRain.appendChild(line);
+        }
+        
+        // Terminal Functionality
+        const terminalInput = document.getElementById('terminalInput');
+        const terminalBody = document.getElementById('terminalBody');
+        
+        terminalInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const command = terminalInput.value.trim().toLowerCase();
+                const promptDiv = document.createElement('div');
+                promptDiv.className = 'terminal-prompt';
+                promptDiv.innerHTML = `
+                    <span class="terminal-user">user</span>
+                    <span class="terminal-at">@</span>
+                    <span class="terminal-machine">codequest</span>
+                    <span class="terminal-path">~</span>
+                    <span class="terminal-dollar">$</span>
+                    <span>${command}</span>
+                `;
+                
+                const outputDiv = document.createElement('div');
+                outputDiv.className = 'terminal-output';
+                
+                if (command === 'hello world') {
+                    outputDiv.textContent = 'Welcome to your coding adventure! Ready to embark on your journey to mastery?';
+                } else if (command === 'help') {
+                    outputDiv.textContent = 'Available commands: hello world, help, start, about';
+                } else if (command === 'start') {
+                    outputDiv.textContent = 'Launching your first mission... Prepare for an exciting coding adventure!';
+                } else if (command === 'about') {
+                    outputDiv.textContent = 'CodeQuest is a gamified learning platform that transforms coding education into an exciting adventure.';
+                } else if (command === '') {
+                    // Do nothing for empty command
+                } else {
+                    outputDiv.textContent = `Command not recognized: ${command}. Type 'help' for available commands.`;
+                }
+                
+                terminalBody.appendChild(promptDiv);
+                if (outputDiv.textContent) {
+                    terminalBody.appendChild(outputDiv);
+                }
+                
+                // Create new prompt
+                const newPromptDiv = document.createElement('div');
+                newPromptDiv.className = 'terminal-prompt';
+                newPromptDiv.innerHTML = `
+                    <span class="terminal-user">user</span>
+                    <span class="terminal-at">@</span>
+                    <span class="terminal-machine">codequest</span>
+                    <span class="terminal-path">~</span>
+                    <span class="terminal-dollar">$</span>
+                    <input type="text" class="terminal-input" id="terminalInput" placeholder="Type a command...">
+                `;
+                
+                terminalBody.appendChild(newPromptDiv);
+                terminalInput.value = '';
+                
+                // Update the input reference and focus on the new input
+                terminalInput = newPromptDiv.querySelector('.terminal-input');
+                terminalInput.focus();
+                
+                // Scroll to bottom
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+            }
+        });
+        
+        // Mascot Interaction
+        const mascot = document.getElementById('mascot');
+        const mascotMessages = [
+            'Need help with your coding journey?',
+            'Try the terminal! Type "hello world"',
+            'Ready for your first challenge?',
+            'Don\'t forget to maintain your streak!',
+            'Coding is more fun with friends!'
+        ];
+        
+        mascot.addEventListener('click', function() {
+            alert(mascotMessages[Math.floor(Math.random() * mascotMessages.length)]);
+        });
+        
+        // Feature Cards Animation
+        const featureCards = document.querySelectorAll('.feature-card');
+        
+        featureCards.forEach(card => {
+            card.addEventListener('click', function() {
+                alert('This feature would redirect to the corresponding page in the full application.');
+            });
+        });
+        
+        // CTA Button
+        const ctaButton = document.querySelector('.cta-button');
+        
+        ctaButton.addEventListener('click', function() {
+            alert('This button would redirect to the Tasks page in the full application.');
+        });
+    </script>
+</body>
+</html>
